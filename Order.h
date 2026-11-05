@@ -1,5 +1,8 @@
 #pragma once
 
+#include"Customer"
+#include"OrderItem"
+
 class Order{
 protected:
 string OrderID;
@@ -19,10 +22,16 @@ double dem=0;
   return dem;
 }
 double calculateTotalDiscount(){
-  
+  int max = AppliedVoucher[0];
+  for(int i =0; i<AppliedVoucher.size() ; i++){
+  if( max < AppliedVoucher[i]){
+    max = AppliedVoucher[i];
+  }
+    
+  }
 }
 double calculateFinalTotal(){
-  
+  return calculateOriginalTotal() 
 }
 
 }

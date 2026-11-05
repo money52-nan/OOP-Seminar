@@ -14,11 +14,11 @@ public:
 
     virtual ~Voucher() = default;
 
-    std::string getCode() const { return code; }
+    string getCode() const { return code; }
     double getMinOrderValue() const { return minOrderValue; }
 
     // Hàm ảo thuần túy khớp với Class Diagram
     virtual double calcSaving(double orderTotal) const = 0;
 };
 
-#endif // VOUCHER_H
+#endif 

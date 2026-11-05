@@ -26,11 +26,3 @@ if(!IsApplicable(order)){
 return order.calculateOriginalTotal()*coupon.get_DiscounPercent();
 }
 };
-
-
-
-
-
-
-
-#endif

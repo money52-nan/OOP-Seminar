@@ -1,9 +1,16 @@
 #pragma once
 
+#include"MemberCoupon"
+#include"DiscountStrategy"
+#include"Customer.h"
+
 class MembershipStrategy{
 private:
 MemberCoupon coupon;
 public:
+MembershipStrategy(MemberCoupon& c){
+coupon=c;
+}
 bool IsApplicable(Order& order) override {
   
   if(order.get_Customer().get_MemberTier() != coupon.get_RequireTier()){
@@ -20,4 +27,3 @@ double CalculateDiscount(Order& order) override{
 }
 
 };
-#endif

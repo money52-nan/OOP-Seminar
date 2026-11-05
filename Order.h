@@ -26,12 +26,12 @@ double calculateTotalDiscount(){
   for(int i =0; i<AppliedVoucher.size() ; i++){
   if( max < AppliedVoucher[i]){
     max = AppliedVoucher[i];
+  } 
   }
-    
-  }
+  return AppliedMemberCoupon + AppliedBirthdayCoupon + max;
 }
 double calculateFinalTotal(){
-  return calculateOriginalTotal() 
+  return calculateOriginalTotal() - calculateTotalDiscount();
 }
 
 }

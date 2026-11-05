@@ -3,6 +3,7 @@
 #include"MemberCoupon"
 #include"DiscountStrategy"
 #include"Customer.h"
+#include"Order.h"
 
 class MembershipStrategy{
 private:
@@ -23,7 +24,7 @@ double CalculateDiscount(Order& order) override{
   if(!IsApplicable(order)){
   return 0.0;
   }
-  return order.get_SubTotal() * coupon.get_DiscountPercent() ;
+  return order.calculateOriginalTotal() * coupon.get_DiscountPercent() ;
 }
 
 };

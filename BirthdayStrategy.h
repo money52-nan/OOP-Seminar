@@ -1,26 +1,29 @@
 #pragma once
 
 #include"BirthdayCoupon.h"
-#include"Customer"
+#include"Customer.h"
 #include"Order.h"
-#include"DiscountStrategy"
+#include"DiscountStrategy.h"
 
 class BirthdayStrategy : public DiscountStrategy{
 protected:
 BirthdayCoupon coupon;
 public:
+BirthdayStrategy(BirthdayCoupon& c){
+coupon =c;
+}
 bool IsApplicable(Order& order) override {
-  if(!IsBirthdayMonth(order)){
+  if(!order.get_Customer().BirthdayMonth()){
     return false;
   }
   return true;
-};
+}
 
-double CalculateDiscount(Order& order){
+double CalculateDiscount(Order& order) override{
 if(!IsApplicable(order)){
   return 0.0;
 }
-return order.get_SubTotal()*coupon.get_DiscounPercent()  
+return order.get_SubTotal()*coupon.get_DiscounPercent();
 }
 };
 

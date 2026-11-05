@@ -23,7 +23,7 @@ double CalculateDiscount(Order& order) override{
 if(!IsApplicable(order)){
   return 0.0;
 }
-return order.get_SubTotal()*coupon.get_DiscounPercent();
+return order.calculateOriginalTotal()*coupon.get_DiscounPercent();
 }
 };
 

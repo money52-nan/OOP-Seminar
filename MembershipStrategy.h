@@ -4,22 +4,19 @@ class MembershipStrategy{
 private:
 MemberCoupon coupon;
 public:
-MemberCoupon get_MemberCoupon(){
-  return coupon;
-}
 bool IsApplicable(Order& order) override {
   
-  if(oder.get_MemberTier() != coupon.get_MemberTier()){
+  if(order.get_Customer().get_MemberTier() != coupon.get_RequireTier()){
   return false;
   }
   return true;  
 }
 
 double CalculateDiscount(Order& order) override{
-  if(IsApplicable()){
-  return getSubTotal() * coupon.get_DiscountPercent()* 
-  }
+  if(!IsApplicable(order)){
   return 0.0;
+  }
+  return order.get_SubTotal() * coupon.get_DiscountPercent() ;
 }
 
 };

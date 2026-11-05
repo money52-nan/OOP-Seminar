@@ -18,6 +18,7 @@ if(!IsApplicable(order)){
 return order.get_SubTotal()*coupon.get_DiscounPercent()  
 }
 };
+#endif
 
 
 

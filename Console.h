@@ -683,7 +683,7 @@ inline void runInteractiveDashboard(
                           : (strategyMode == 1) ? "TU DONG CHON 1 UU DAI TOT NHAT"
                                                 : "CHI AP DUNG RIENG [" + allStrats[strategyMode - 2].name + "]";
         cout << " CHE DO STRATEGY HIEN TAI: " << modeName << "\n";
-        cout << " BANG PHAN TICH:\n";
+        cout << " CAC PHUONG THUC UU DAI:\n";
 
         for (int i = 0; i < 5; ++i)
         {
@@ -718,7 +718,7 @@ inline void runInteractiveDashboard(
         cout << "  [2] Xoa sach gio hang\n";
         cout << "  [3] Thong tin Khach hang \n";
         cout << "  [4] Doi chien luoc khuyen mai\n";
-        cout << "  [5] Reset toan bo ve trang thai Mac Dinh ban dau\n";
+        cout << "  [5] Reset toan bo ve trang thai mac dinh ban dau\n";
         cout << "  [0] Thoat chuong trinh\n";
         cout << "=========================================================================\n";
         cout << " [THONG BAO]: " << statusMessage << "\n";

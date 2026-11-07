@@ -56,7 +56,7 @@ class Customer
 {
 private:
     string name;
-    string datebirth; // Định dạng "dd/mm/yyyy"
+    string datebirth;
     MemberTier tier;
 
 public:
@@ -66,7 +66,7 @@ public:
     string getName() const { return name; }
     string getDatebirth() const { return datebirth; }
     MemberTier getTier() const { return tier; }
-    MemberTier get_MemberTier() const { return tier; } // Tương thích với MembershipStrategy.h
+    MemberTier get_MemberTier() const { return tier; }
 
     bool isBirthdayMonth(int currentMonth) const
     {

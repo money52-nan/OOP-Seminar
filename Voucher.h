@@ -1,15 +1,17 @@
 #ifndef VOUCHER_H
 #define VOUCHER_H
-using namespace std;
-#include <string>
 
-class Voucher {
+#include <string>
+using namespace std;
+
+class Voucher
+{
 protected:
     string code;
     double minOrderValue;
 
 public:
-    Voucher(const string& code = "", double minOrderValue = 0.0)
+    Voucher(const string &code = "", double minOrderValue = 0.0)
         : code(code), minOrderValue(minOrderValue) {}
 
     virtual ~Voucher() = default;
@@ -20,5 +22,4 @@ public:
     virtual double calcSaving(double total) const = 0;
 };
 
-#endif 
-
+#endif

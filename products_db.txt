@@ -1,0 +1,5 @@
+P01|Ao len|2000000
+P02|Sweater|300000
+P03|Do ngu Noel cho be|100000
+P04|Cay thong Noel|500000
+P04|Tui qua may man|20000

@@ -602,7 +602,7 @@ inline void runInteractiveDashboard(
 
         vector<StratEntry> allStrats = {
             {"1. MembershipStrategy (-5% VIP)", memberStrat, "Yeu cau Hang GOLD/DIAMOND"},
-            {"2. BirthdayStrategy (-20% SN)", bdayStrat, "Chua dung thang sinh nhat (" + to_string(getCurrentMonth()) + ")"},
+            {"2. BirthdayStrategy", bdayStrat, "Chua dung thang sinh nhat (" + to_string(getCurrentMonth()) + ")"},
             {"3. EventCampaignStrategy", eventStrat, "Hom nay khong phai ngay su kien"},
             {"4. ProductDeal (Mua 2 Tang 1)", dealStrat, "Chua co SP nao dat SL >= 2"},
             {"5. VoucherStrategy", voucherStrat, "Don hang chua dat toi thieu 900,000 VND"}};

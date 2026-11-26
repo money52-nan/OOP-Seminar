@@ -7,23 +7,47 @@ int main()
     string defaultDob = "01/01/" + to_string(getCurrentYear());
     Customer defaultCustomer("Mac Dinh", defaultDob, MemberTier::BRONZE);
 
+    // Đọc file cấu hình giảm giá
+    DiscountConfig config;
+    config.load("discount_config.txt");
+
     // 2. Khởi tạo dữ liệu khuyến mãi (Coupons, Deals & Vouchers)
-    MemberCoupon goldCoupon("VIP-GOLD", MemberTier::GOLD, 0.05);   // Giảm 5% hạng GOLD+
-    DiscountConfig config = loadDiscountConfig();
+    MemberCoupon goldCoupon(
+        "VIP-GOLD",
+        MemberTier::GOLD,
+        config.get("MEMBER_DISCOUNT") / 100.0
+    );
 
     BirthdayCoupon bdayCoupon(
         "HPBD",
-        config.birthdayPercent / 100.0,
-        config.birthdayMaxCap
+        config.get("BIRTHDAY_DISCOUNT") / 100.0,
+        config.get("BIRTHDAY_MAX_CAP")
     );
-    ProductDeal deal2Tang1("DEAL-2T1", 2, 1, 0.0);                 // Mua 2 tặng 1 cùng mã SP
-    FixedVoucher vchFixed("VCH-80K", 1000000, 100000);             // Đơn >= 1tr giảm 80k
-    CappedPercentVoucher vchCap("VCH-10P", 1500000, 0.10, 120000); // Đơn >= 1.5tr giảm 10% (trần 120k)
+
+    ProductDeal deal2Tang1(
+        "PRODUCT-DEAL",
+        static_cast<int>(config.get("DEAL_BUY_X")),
+        static_cast<int>(config.get("DEAL_FREE_Y")),
+        config.get("DEAL_DISCOUNT") / 100.0
+    );
+
+    FixedVoucher vchFixed(
+        "VCH-FIXED",
+        config.get("VOUCHER_FIXED_MIN_ORDER"),
+        config.get("VOUCHER_FIXED_AMOUNT")
+    );
+
+    CappedPercentVoucher vchCap(
+        "VCH-PERCENT",
+        config.get("VOUCHER_PERCENT_MIN_ORDER"),
+        config.get("VOUCHER_PERCENT") / 100.0,
+        config.get("VOUCHER_PERCENT_MAX_CAP")
+    );
 
     // 3. Khởi tạo 5 Concrete Strategies
     MembershipStrategy memberStrat(goldCoupon);
     BirthdayStrategy bdayStrat(bdayCoupon);
-    EventCampaignStrategy eventStrat;
+    EventCampaignStrategy eventStrat(config);
     ProductDealStrategy dealStrat(deal2Tang1);
 
     VoucherStrategy voucherStrat;

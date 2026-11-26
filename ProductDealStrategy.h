@@ -148,7 +148,9 @@ public:
     bool isApplicable(Order &order) override
     {
         int X = deal.getbuyX();
-        if (X <= 0)
+        int Y = deal.getfreeY();
+
+        if (X <= 0 || Y <= 0 || Y >= X)
             return false;
 
         const vector<OrderItem> &items = order.getItems();

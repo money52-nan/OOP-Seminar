@@ -1,39 +1,45 @@
 #pragma once
 #include <fstream>
 #include <string>
+#include <map>
+#include <stdexcept>
 using namespace std;
 
-struct DiscountConfig {
-    double birthdayPercent = 20;
-    double birthdayMaxCap = 150000;
-};
+class DiscountConfig {
+private:
+    map<string, double> values;
 
-/*đọc file và trả về các mức giảm giá
-  Nếu không tìm thấy file, chương trình dùng giá trị mặc định*/
-inline DiscountConfig loadDiscountConfig() {
-    DiscountConfig config;
+public:
+    // Đọc dữ liệu từ file
+    void load(const string& filename) {
+        ifstream file(filename);
 
-    ifstream file("discount_config.txt");
-
-    string key;
-    double value;
-    char equalSign;
-
-    while (getline(file, key, '=')) {
-        if (!(file >> value))
-            break;
-
-        file.ignore(1000, '\n');
-
-        if (key == "BIRTHDAY_DISCOUNT") {
-            if (value >= 0 && value <= 100)
-                config.birthdayPercent = value;
+        if (!file.is_open()) {
+            throw runtime_error("Khong mo duoc file cau hinh!");
         }
-        else if (key == "BIRTHDAY_MAX_CAP") {
-            if (value >= 0)
-                config.birthdayMaxCap = value;
+
+        string line;
+
+        while (getline(file, line)) {
+            if (line.empty())
+                continue;
+
+            size_t pos = line.find('=');
+
+            if (pos == string::npos)
+                continue;
+
+            string key = line.substr(0, pos);
+            double value = stod(line.substr(pos + 1));
+
+            values[key] = value;
         }
+
+        file.close();
     }
 
-    return config;
-}
+    // Lấy giá trị của thông số khuyến mãi dựa vào tên của nó
+    double get(const string& key) const {
+        return values.at(key);
+    }
+};

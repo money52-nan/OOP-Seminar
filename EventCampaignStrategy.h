@@ -1,17 +1,21 @@
 #include "Models.h"
 #include "DiscountStrategy.h"
+#include "DiscountConfig.h"
 #include "Order.h"
 #include "OrderItem.h"
 
 #pragma once
 
-class EventCampaignStrategy : public DiscountStrategy
-{
+class EventCampaignStrategy : public DiscountStrategy {
 private:
-    EventType SuKien; // Nên thêm cái này dô, tại vì mỗi sự kiện thì sẽ có mức giảm giá khác nhau
+    EventType SuKien;
+    DiscountConfig config;
+
 public:
-    bool isApplicable(Order &order) override;
-    double calculateDiscount(Order &order) override;
+    EventCampaignStrategy(const DiscountConfig& c) : config(c) {}
+
+    bool isApplicable(Order& order) override;
+    double calculateDiscount(Order& order) override;
 };
 
 bool EventCampaignStrategy::isApplicable(Order &order)
@@ -46,30 +50,27 @@ bool EventCampaignStrategy::isApplicable(Order &order)
     return false;
 }
 
-double EventCampaignStrategy::calculateDiscount(Order &order)
-{
+double EventCampaignStrategy::calculateDiscount(Order& order) {
     if (!isApplicable(order))
-    {
-        return 0.0; // Không phải là đơn được giảm giá thì số tiền được giảm là 0 đồng
+        return 0.0;
+
+    double discountPercent = 0;
+
+    switch (SuKien) {
+        case EventType::DOUBLE_DAY_1_1_TO_12_12:
+            discountPercent = config.get("EVENT_DOUBLE_DAY");
+            break;
+
+        case EventType::APP_BIRTHDAY:
+            discountPercent = config.get("EVENT_APP_BIRTHDAY");
+            break;
+
+        case EventType::TET_HOLIDAY:
+            discountPercent = config.get("EVENT_TET");
+            break;
     }
 
-    int discountPercent = 0; // Phần trăm được giảm giá
+    double total = order.calculateOriginalTotal();
 
-    switch (SuKien) // Mỗi sự kiện có mức giảm giá khác nhau
-    {
-    case EventType::DOUBLE_DAY_1_1_TO_12_12:
-        discountPercent = 10;
-        break;
-    case EventType::APP_BIRTHDAY:
-        discountPercent = 30;
-        break;
-    case EventType::TET_HOLIDAY:
-        discountPercent = 20;
-        break;
-    default:
-        break;
-    }
-
-    double total = order.calculateOriginalTotal(); // Tính tổng giá ban đầu của đơn hàng
-    return (total * discountPercent / 100.0);      // Công thức tính số tiền được giảm cho toàn đơn
+    return total * discountPercent / 100.0;
 }

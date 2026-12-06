@@ -3,7 +3,7 @@
 
 int main()
 {
-    // 1. Khởi tạo Khách hàng mặc định: "Mac Dinh", Hạng BRONZE, NS: 01/01/<năm hiện tại>
+    // 1. Khởi tạo Khách hàng mặc định: "Mac Dinh", Hạng BRONZE, NS: 01/01/{năm hiện tại>
     string defaultDob = "01/01/" + to_string(getCurrentYear());
     Customer defaultCustomer("Mac Dinh", defaultDob, MemberTier::BRONZE);
 

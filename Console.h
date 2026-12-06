@@ -463,11 +463,11 @@ inline void loadOrInitProductDB(vector<Product> &catalog)
     if (catalog.empty())
     {
         catalog = {
-            Product("P01", "Ao len", 2000000),
+            Product("P01", "Ao len", 200000),
             Product("P02", "Sweater", 300000),
             Product("P03", "Do ngu Noel cho be", 100000),
             Product("P04", "Cay thong Noel", 500000),
-            Product("P04", "Tui qua may man", 20000)};
+            Product("P05", "Tui qua may man", 20000)};
         ofstream outFile(PRODUCT_DB_FILE);
         for (const auto &p : catalog)
         {
@@ -568,6 +568,57 @@ struct StratEntry
     DiscountStrategy *ptr;
     string failReason;
 };
+const int FRAME_W = 80;
+
+inline void printLine(char c = '=')
+{
+    cout << string(FRAME_W, c) << "\n";
+}
+
+inline void printCenter(const string &text)
+{
+    int pad = (FRAME_W - static_cast<int>(text.length())) / 2;
+    if (pad < 0)
+        pad = 0;
+    cout << string(pad, ' ') << text << "\n";
+}
+
+inline string fitText(const string &s, size_t maxLen)
+{
+    if (s.length() <= maxLen)
+        return s;
+    return (maxLen > 3) ? s.substr(0, maxLen - 3) + "..." : s.substr(0, maxLen);
+}
+
+inline void printWrapped(const string &prefix, const string &text)
+{
+    size_t indent = prefix.length();
+    size_t maxContent = (FRAME_W > static_cast<int>(indent)) ? (FRAME_W - indent) : 20;
+
+    stringstream ss(text);
+    string word, line;
+    bool firstLine = true;
+
+    while (ss >> word)
+    {
+        if (!line.empty() && line.length() + 1 + word.length() > maxContent)
+        {
+            cout << (firstLine ? prefix : string(indent, ' ')) << line << "\n";
+            firstLine = false;
+            line = word;
+        }
+        else
+        {
+            if (!line.empty())
+                line += " ";
+            line += word;
+        }
+    }
+    if (!line.empty() || firstLine)
+    {
+        cout << (firstLine ? prefix : string(indent, ' ')) << line << "\n";
+    }
+}
 
 inline void runInteractiveDashboard(
     Customer &customer,
@@ -605,9 +656,8 @@ inline void runInteractiveDashboard(
             {"2. BirthdayStrategy", bdayStrat, "Chua dung thang sinh nhat"},
             {"3. EventCampaignStrategy", eventStrat, "Hom nay khong phai ngay su kien"},
             {"4. ProductDealStrategy", dealStrat, "Chua du so luong san pham"},
-            {"5. VoucherStrategy", voucherStrat, "Don hang chua dat dieu kien"}
-        };
-        
+            {"5. VoucherStrategy", voucherStrat, "Don hang chua dat dieu kien"}};
+
         int bestIdx = -1;
         double bestSaving = 0.0;
         if (hasItems)
@@ -653,77 +703,88 @@ inline void runInteractiveDashboard(
             }
         }
 
-        cout << "=========================================================================\n";
-        cout << "           HE THONG DINH GIA KHUYEN MAI (STRATEGY PATTERN)               \n";
-        cout << "=========================================================================\n";
-        cout << " Khach hang : " << left << setw(20) << customer.getName()
-             << " | Hang: " << setw(8) << getTierString(customer.getTier())
+        // ==================== GIAO DIEN CHINH (KHUNG 80 KY TU) ====================
+        printLine('=');
+        printCenter("HE THONG DINH GIA KHUYEN MAI (STRATEGY PATTERN)");
+        printLine('=');
+
+        cout << "  Khach hang : " << left << setw(22) << fitText(customer.getName(), 22)
+             << " | Hang: " << left << setw(7) << getTierString(customer.getTier())
              << " | NS: " << customer.getDatebirth()
-             << (customer.BirthdayMonth() ? " [Thang SN!]" : "") << "\n";
-        cout << "-------------------------------------------------------------------------\n";
-        cout << " GIO HANG:\n";
+             << (customer.BirthdayMonth() ? " [SN!]" : "") << "\n";
+        printLine('-');
+
+        cout << "  GIO HANG:\n";
         if (!hasItems)
         {
-            cout << "   (Gio hang dang trong - Bam phim [1] de them san pham)\n";
+            cout << "    (Gio hang dang trong - Bam phim [1] de them san pham)\n";
         }
         else
         {
             for (const auto &item : cartItems)
             {
-                cout << "   • [" << item.getProduct().getId() << "] "
-                     << left << setw(26) << item.getProduct().name
-                     << " | SL: " << right << setw(3) << item.getQuantity()
-                     << " | Don gia: " << setw(13) << formatVND(item.getProduct().getBasePrice()) << "\n";
+                string idTag = "[" + fitText(item.getProduct().getId(), 5) + "]";
+                cout << "  - " << left << setw(7) << idTag << " "
+                     << left << setw(24) << fitText(item.getProduct().name, 24)
+                     << " | SL: " << right << setw(4) << item.getQuantity()
+                     << " | Don gia: " << right << setw(16) << formatVND(item.getProduct().getBasePrice())
+                     << "\n";
             }
         }
-        cout << "-------------------------------------------------------------------------\n";
-        cout << " TONG TIEN GOC: " << formatVND(currentOrder.calculateOriginalTotal()) << "\n";
-        cout << "-------------------------------------------------------------------------\n";
+        printLine('-');
 
         string modeName = (strategyMode == 0)   ? "TU DONG CONG DON TAT CA"
                           : (strategyMode == 1) ? "TU DONG CHON 1 UU DAI TOT NHAT"
                                                 : "CHI AP DUNG RIENG [" + allStrats[strategyMode - 2].name + "]";
-        cout << " CHE DO STRATEGY HIEN TAI: " << modeName << "\n";
-        cout << " CAC PHUONG THUC UU DAI:\n";
+        printWrapped("  CHE DO STRATEGY : ", modeName);
+        cout << "  CAC PHUONG THUC UU DAI:\n";
 
         for (int i = 0; i < 5; ++i)
         {
             bool eligible = hasItems && allStrats[i].ptr->isApplicable(currentOrder);
             double disc = eligible ? allStrats[i].ptr->calculateDiscount(currentOrder) : 0.0;
 
-            cout << "   " << left << setw(31) << allStrats[i].name << " : ";
+            cout << "  " << left << setw(25) << fitText(allStrats[i].name, 25) << ": ";
             if (!hasItems)
             {
-                cout << "[CHO GIO HANG] (Gio hang dang trong)\n";
+                cout << left << setw(13) << "[CHO GIO]" << " (Gio hang dang trong)\n";
             }
             else if (!eligible)
             {
-                cout << "[CHUA DU DK]   (" << allStrats[i].failReason << ")\n";
+                string reason = "(" + allStrats[i].failReason + ")";
+                cout << left << setw(13) << "[CHUA DU DK]" << " " << fitText(reason, 37) << "\n";
             }
             else if (injected[i])
             {
-                cout << "[AP DUNG]    Giam: -" << formatVND(disc) << "\n";
+                cout << left << setw(13) << "[AP DUNG]" << " Giam: "
+                     << right << setw(17) << ("-" + formatVND(disc)) << "\n";
             }
             else
             {
-                cout << "[DU DK NHUNG KHONG CHON TRONG CHE DO NAY] (-" << formatVND(disc) << ")\n";
+                cout << left << setw(13) << "[BO QUA]" << " Du DK: "
+                     << right << setw(16) << ("-" + formatVND(disc)) << "\n";
             }
         }
+        printLine('-');
 
-        cout << "-------------------------------------------------------------------------\n";
-        cout << " => TONG TIEN DUOC GIAM : -" << formatVND(currentOrder.calculateTotalDiscount()) << "\n";
-        cout << " => THANH TIEN          :  " << formatVND(currentOrder.calculateFinalTotal()) << "\n";
-        cout << "-------------------------------------------------------------------------\n";
-        cout << " MENU:\n";
-        cout << "  [1] Mua san pham (Hoac them SP moi vao Kho)\n";
-        cout << "  [2] Xoa sach gio hang\n";
-        cout << "  [3] Thong tin Khach hang \n";
-        cout << "  [4] Doi chien luoc khuyen mai\n";
-        cout << "  [5] Reset toan bo ve trang thai mac dinh ban dau\n";
-        cout << "  [0] Thoat chuong trinh\n";
-        cout << "=========================================================================\n";
-        cout << " [THONG BAO]: " << statusMessage << "\n";
-        cout << "=========================================================================\n";
+        cout << "  => TONG TIEN GOC       : " << right << setw(17) << formatVND(currentOrder.calculateOriginalTotal()) << "\n";
+        cout << "  => TONG TIEN DUOC GIAM : " << right << setw(17) << ("-" + formatVND(currentOrder.calculateTotalDiscount())) << "\n";
+        cout << "  => THANH TIEN          : " << right << setw(17) << formatVND(currentOrder.calculateFinalTotal()) << "\n";
+        printLine('-');
+
+        cout << "  MENU:\n";
+        cout << "    [1] Mua san pham (Hoac them SP moi vao Kho)\n";
+        cout << "    [2] Xoa sach gio hang\n";
+        cout << "    [3] Thong tin Khach hang\n";
+        cout << "    [4] Doi chien luoc khuyen mai\n";
+        cout << "    [5] Reset toan bo ve trang thai mac dinh ban dau\n";
+        cout << "    [0] Thoat chuong trinh\n";
+        printLine('=');
+
+        printWrapped("  [THONG BAO]: ", statusMessage);
+        printLine('=');
+        cout << left;
+        // ==========================================================================
 
         int choice = inputIntInRange(" >> Chon thao tac (0-5): ", 0, 5);
 
@@ -734,16 +795,22 @@ inline void runInteractiveDashboard(
         }
         else if (choice == 1)
         {
-            cout << "\n--- KHO SAN PHAM ---\n";
+            cout << "\n";
+            printLine('-');
+            cout << "  KHO SAN PHAM:\n";
             for (size_t i = 0; i < productCatalog.size(); ++i)
             {
-                cout << "  " << (i + 1) << ". [" << productCatalog[i].getId() << "] "
-                     << left << setw(28) << productCatalog[i].name
-                     << " | Gia: " << formatVND(productCatalog[i].getBasePrice()) << "\n";
+                string idTag = "[" + fitText(productCatalog[i].getId(), 5) + "]";
+                cout << "  " << right << setw(2) << (i + 1) << ". "
+                     << left << setw(7) << idTag << " "
+                     << left << setw(26) << fitText(productCatalog[i].name, 26)
+                     << " | Gia: " << right << setw(15) << formatVND(productCatalog[i].getBasePrice()) << "\n";
             }
             int addNewOption = static_cast<int>(productCatalog.size()) + 1;
-            cout << "  " << addNewOption << ". [+] Them san pham moi vao Kho & Mua ngay\n";
-            cout << "  0. Quay lai\n";
+            cout << "  " << right << setw(2) << addNewOption << ". [+] Them san pham moi vao Kho & Mua ngay\n";
+            cout << "  " << right << setw(2) << 0 << ". Quay lai\n"
+                 << left;
+            printLine('-');
 
             int pChoice = inputIntInRange("  >> Chon san pham (0-" + to_string(addNewOption) + "): ", 0, addNewOption);
             if (pChoice >= 1 && pChoice <= static_cast<int>(productCatalog.size()))
@@ -755,7 +822,7 @@ inline void runInteractiveDashboard(
             }
             else if (pChoice == addNewOption)
             {
-                string id = inputValidProductId("  + Nhap ma SP moi (VD: P01): ");
+                string id = inputValidProductId("  + Nhap ma SP moi (VD: P06): ");
                 bool exists = false;
                 for (const auto &p : productCatalog)
                 {
@@ -773,7 +840,7 @@ inline void runInteractiveDashboard(
                 {
                     string name = inputValidProductName("  + Nhap ten SP moi: ");
                     double price = inputPositiveDouble("  + Nhap don gia goc (VND): ");
-                    int qty = inputIntInRange("  + Nhap so luong mua (1-1000): ", 1, 10000);
+                    int qty = inputIntInRange("  + Nhap so luong mua (1-10000): ", 1, 10000);
 
                     Product newProd(id, name, price);
                     productCatalog.push_back(newProd);
@@ -797,16 +864,21 @@ inline void runInteractiveDashboard(
         }
         else if (choice == 3)
         {
-            cout << "\n--- DANH SACH KHACH HANG ---\n";
+            cout << "\n";
+            printLine('-');
+            cout << "  DANH SACH KHACH HANG:\n";
             for (size_t i = 0; i < customerDB.size(); ++i)
             {
-                cout << "  " << (i + 1) << ". " << left << setw(22) << customerDB[i].getName()
-                     << " | Hang: " << setw(8) << getTierString(customerDB[i].getTier())
+                cout << "  " << right << setw(2) << (i + 1) << ". "
+                     << left << setw(24) << fitText(customerDB[i].getName(), 24)
+                     << " | Hang: " << left << setw(7) << getTierString(customerDB[i].getTier())
                      << " | NS: " << customerDB[i].getDatebirth() << "\n";
             }
             int newCustOpt = static_cast<int>(customerDB.size()) + 1;
-            cout << "  " << newCustOpt << ". [+] Nhap Khach hang moi & Luu vao kho\n";
-            cout << "  0. Quay lai\n";
+            cout << "  " << right << setw(2) << newCustOpt << ". [+] Nhap Khach hang moi & Luu vao kho\n";
+            cout << "  " << right << setw(2) << 0 << ". Quay lai\n"
+                 << left;
+            printLine('-');
 
             int cChoice = inputIntInRange("  >> Chon khach hang (0-" + to_string(newCustOpt) + "): ", 0, newCustOpt);
             if (cChoice >= 1 && cChoice <= static_cast<int>(customerDB.size()))
@@ -829,14 +901,18 @@ inline void runInteractiveDashboard(
         }
         else if (choice == 4)
         {
-            cout << "\n--- CHON CHE DO CHIEN LUOC KHUYEN MAI ---\n";
-            cout << "  0. Tu dong cong don tat ca uu dai du dieu kien\n";
-            cout << "  1. Tu dong chon 1 uu dai duy nhat giam nhieu tien nhat \n";
-            cout << "  2. Chi ap dung MembershipStrategy\n";
-            cout << "  3. Chi ap dung BirthdayStrategy\n";
-            cout << "  4. Chi ap dung EventCampaignStrategy\n";
-            cout << "  5. Chi ap dung ProductDealStrategy\n";
-            cout << "  6. Chi ap dung VoucherStrategy\n";
+            cout << "\n";
+            printLine('-');
+            cout << "  CHON CHE DO CHIEN LUOC KHUYEN MAI:\n";
+            cout << "    0. Tu dong cong don tat ca uu dai du dieu kien\n";
+            cout << "    1. Tu dong chon 1 uu dai duy nhat giam nhieu tien nhat\n";
+            cout << "    2. Chi ap dung MembershipStrategy\n";
+            cout << "    3. Chi ap dung BirthdayStrategy\n";
+            cout << "    4. Chi ap dung EventCampaignStrategy\n";
+            cout << "    5. Chi ap dung ProductDealStrategy\n";
+            cout << "    6. Chi ap dung VoucherStrategy\n";
+            printLine('-');
+
             strategyMode = inputIntInRange("  >> Chon che do (0-6): ", 0, 6);
             statusMessage = "Da hoan doi Che do Chien luoc Khuyen mai ngay tai Runtime!";
         }
